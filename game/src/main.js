@@ -78,6 +78,10 @@ function boot() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) loseFocus(); });
 
   let last = performance.now(), accumulator = 0, previousStatus = '';
+  // A fixed 1/60 s step with an accumulator keeps the bout identical on any
+  // display: each rendered frame drains whole steps, and a long stall is
+  // clamped to 0.2 s of catch-up instead of spiralling. In shot mode the game
+  // stages one pose, paints twice, and reports ready for the screenshot.
   function frame(now) {
     for (const command of input.actions()) {
       if (command === 'mute') muted = !muted;

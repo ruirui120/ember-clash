@@ -117,6 +117,10 @@ export function createWorld(seed = 1) {
     for (const f of state.fighters) f.trail = Math.max(f.hp, f.trail - 21 * dt);
   }
 
+  // Input, per frame: an attack edge-fires — the request is the first of
+  // special, kick, punch that is newly pressed this frame — and is held in a
+  // 5-frame buffer, so a press just before recovery still lands. A special
+  // needs 50 meter and grounded feet; a jump is edge-fired the same way.
   function readInput(f, input) {
     const request = ['special', 'kick', 'punch'].find(kind => input[kind] && !f.last[kind]);
     if (request && (request !== 'special' || (f.meter >= 50 && f.y === ground))) {
@@ -127,6 +131,9 @@ export function createWorld(seed = 1) {
     return jump;
   }
 
+  // Walking runs at the fighter's own speed (KAI 265, REN 245) and stops at the
+  // arena walls; a jump leaves at 742 px/s and falls back at 1850 px/s squared.
+  // Stun and attack both lock movement out, and a block only holds on the ground.
   function moveFighter(f, input, jump, dt) {
     const fighter = ROSTER[f.id];
     f.x = boundedX(f.x + f.vx * dt);
@@ -184,6 +191,9 @@ export function createWorld(seed = 1) {
     }
   }
 
+  // A hit connects once per swing per target, inside the attack's active window:
+  // the target must be in front, within range, and near the same height. A special
+  // instead spawns a projectile at 520 px/s — 720 and 18 damage as an OVERDRIVE.
   function attackFrame(f, other, contacts) {
     const attack = f.attack;
     if (!attack) return;
@@ -223,6 +233,10 @@ export function createWorld(seed = 1) {
     state.projectiles = state.projectiles.filter(p => p.life > 0 && p.x > -80 && p.x < FIELD.width + 80);
   }
 
+  // The vents trade blows on a clock: about every 7 s one vent fires, alternating
+  // left and right, with a 0.7 s telegraph before a 1 s jet. A caught fighter
+  // takes 8, a blocking one 2, and each fighter is hit once per jet; a fighter
+  // high in the air is out of the jet's reach.
   function updateVents(dt) {
     state.ventWait -= dt;
     if (state.ventWait <= 0) {
@@ -257,6 +271,10 @@ export function createWorld(seed = 1) {
     }
   }
 
+  // The phase machine: title waits for a start, intro counts 1.65 s, fight runs
+  // the 60 s round clock, a KO freezes the loser for 1.2 s, round-end waits 2.3 s,
+  // match-end waits for rematch. A KO drops the clock to quarter speed, and a hit
+  // freezes both fighters for 2 frames (punch) or 4 (anything else).
   function step(dt = STEP, inputs = []) {
     state.events = [];
     const slow = state.phase === 'ko' && state.finishReason === 'ko';

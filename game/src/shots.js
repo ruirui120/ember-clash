@@ -63,6 +63,11 @@ function stageClash(world) {
   }
 }
 
+// Staging drives the game to a pose without playing it: start shows the
+// title after 222 idle frames, play fights a seeded autopilot bout to a
+// fresh kick impact, clash drills both fighters to full meter and fires
+// both specials at once, end runs a bout to its finish. The seeded random
+// makes every staged frame the same on every machine.
 export function stageShot(name, world) {
   if (name === 'start') {
     world.reset();

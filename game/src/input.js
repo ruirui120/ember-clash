@@ -5,6 +5,9 @@ const bindings = [
 const commands = { Enter: 'confirm', Space: 'confirm', KeyP: 'pause', Escape: 'pause', KeyM: 'mute' };
 const gameKeys = new Set([...bindings.flat(), ...Object.keys(commands)]);
 
+// Keys are split two ways: `held` is level (movement, block) and `pressed`
+// is fresh presses, cleared at the end of each read. The world compares
+// each read against the previous frame to edge-trigger attacks and jumps.
 export function createInput() {
   const held = new Set();
   const pressed = new Set();

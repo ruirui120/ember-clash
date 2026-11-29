@@ -298,6 +298,9 @@ export function createRenderer(canvas) {
     rect(-80,577,1440,4,'#44393c');
   }
 
+  // The night scenery never moves, so sky and deck are painted once into
+  // offscreen buffers at 1.25 density and blitted whole each frame; only the
+  // fighters, waves, particles and warnings are redrawn live.
   const sky = bake(-105, 815, paintSky);
   const deck = bake(-105, 838, paintDeck);
 
@@ -511,6 +514,12 @@ export function createRenderer(canvas) {
     return {wind:0,extension:release<=1?1:Math.max(0,1-(release-1)/recovery)};
   }
 
+  // A fighter is drawn from its pose, not a sprite sheet: legs, arms, jacket
+  // and head are posed per state — idle breathes, walk cycles the stride, a
+  // punch or kick extends on the attack's wind-up and release, block crouches,
+  // a hit flinches, KO lies flat. The attack motion is timed from the same
+  // frame data the world uses: wind-up through startup, full extension at
+  // the first active frame, easing back over recovery.
   function fighter(f,s,x=f.x,y=f.y,scale=1,face=f.face,pose=f.pose) {
     const t=s.elapsed,id=f.id, p=skins[id];
     if(f.hp<=0)pose='ko';
@@ -874,6 +883,9 @@ export function createRenderer(canvas) {
     }
 
     const [a,b]=s.fighters;
+    // The camera zooms in as the fighters close (up to 1.31x) and settles back
+    // to 1x as they separate, tracking their midpoint but clamped so the view
+    // never shows past the arena's walls on either side.
     const zoom=1+.31*clamp(1-Math.abs(a.x-b.x)/890,0,1);
     const half=640/zoom,center=clamp((a.x+b.x)/2,half,1280-half);
     const shakeX=Math.sin(s.elapsed*111)*s.shake,shakeY=Math.cos(s.elapsed*91)*s.shake*.44;

@@ -1,3 +1,6 @@
+// EMBER CLASH — make.fun bounty "best-two-player-fighting-game-20261129-1200".
+// This entrypoint is the kit's own: it copies game/ and screenshots/ to /output and
+// writes dossier.json. The game itself lives in game/; nothing here was retuned.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
